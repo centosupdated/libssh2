@@ -12,7 +12,7 @@
 
 Name:		libssh2
 Version:	1.4.3
-Release:	8%{?dist}
+Release:	10%{?dist}
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -24,6 +24,14 @@ Patch2:		0002-sftp-statvfs-Along-error-path-reset-the-correct-stat.patch
 Patch3:		0003-sftp-Add-support-for-fsync-OpenSSH-extension.patch
 Patch4:		0004-partially-revert-window_size-explicit-adjustments-on.patch
 Patch5:		0005-channel.c-fix-a-use-after-free.patch
+Patch6:		0006-_libssh2_channel_write-client-spins-on-write-when-wi.patch
+Patch7:		0007-window_size-redid-window-handling-for-flow-control-r.patch
+Patch8:		0008-_libssh2_channel_read-fix-data-drop-when-out-of-wind.patch
+Patch9:		0009-_libssh2_channel_read-Honour-window_size_initial.patch
+Patch10:	0010-Set-default-window-size-to-2MB.patch
+Patch11:	0011-channel_receive_window_adjust-store-windows-size-alw.patch
+Patch12:	0012-libssh2_agent_init-init-fd-to-LIBSSH2_INVALID_SOCKET.patch
+Patch13:	0013-kex-bail-out-on-rubbish-in-the-incoming-packet.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(id -nu)
 BuildRequires:	openssl-devel
 BuildRequires:	zlib-devel
@@ -87,6 +95,20 @@ sed -i s/4711/47%{?__isa_bits}/ tests/ssh2.{c,sh}
 
 # https://trac.libssh2.org/ticket/268
 %patch5 -p1
+
+# Resolves: #1080459 - curl consumes too much memory during scp download
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+
+# prevent a not-connected agent from closing STDIN (#1147717)
+%patch12 -p1
+
+# check length of data extracted from the SSH_MSG_KEXINIT packet (CVE-2015-1782)
+%patch13 -p1
 
 # Make sshd transition appropriately if building in an SELinux environment
 %if !(0%{?fedora} >= 17 || 0%{?rhel} >= 7)
@@ -154,6 +176,13 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Mon Jun 01 2015 Kamil Dudka <kdudka@redhat.com> 1.4.3-10
+- check length of data extracted from the SSH_MSG_KEXINIT packet (CVE-2015-1782)
+
+* Tue May 05 2015 Kamil Dudka <kdudka@redhat.com> 1.4.3-9
+- curl consumes too much memory during scp download (#1080459)
+- prevent a not-connected agent from closing STDIN (#1147717)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.4.3-8
 - Mass rebuild 2014-01-24
 
