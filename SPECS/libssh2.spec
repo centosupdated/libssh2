@@ -12,7 +12,7 @@
 
 Name:		libssh2
 Version:	1.4.3
-Release:	10%{?dist}
+Release:	10%{?dist}.1
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -32,6 +32,7 @@ Patch10:	0010-Set-default-window-size-to-2MB.patch
 Patch11:	0011-channel_receive_window_adjust-store-windows-size-alw.patch
 Patch12:	0012-libssh2_agent_init-init-fd-to-LIBSSH2_INVALID_SOCKET.patch
 Patch13:	0013-kex-bail-out-on-rubbish-in-the-incoming-packet.patch
+Patch101:	0101-libssh2-1.4.3-CVE-2016-0787.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(id -nu)
 BuildRequires:	openssl-devel
 BuildRequires:	zlib-devel
@@ -110,6 +111,9 @@ sed -i s/4711/47%{?__isa_bits}/ tests/ssh2.{c,sh}
 # check length of data extracted from the SSH_MSG_KEXINIT packet (CVE-2015-1782)
 %patch13 -p1
 
+# use secrects of the appropriate length in Diffie-Hellman (CVE-2016-0787)
+%patch101 -p1
+
 # Make sshd transition appropriately if building in an SELinux environment
 %if !(0%{?fedora} >= 17 || 0%{?rhel} >= 7)
 chcon $(/usr/sbin/matchpathcon -n /etc/rc.d/init.d/sshd) tests/ssh2.sh || :
@@ -176,6 +180,9 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Fri Feb 19 2016 Kamil Dudka <kdudka@redhat.com> 1.4.3-10.el7_2.1
+- use secrects of the appropriate length in Diffie-Hellman (CVE-2016-0787)
+
 * Mon Jun 01 2015 Kamil Dudka <kdudka@redhat.com> 1.4.3-10
 - check length of data extracted from the SSH_MSG_KEXINIT packet (CVE-2015-1782)
 
