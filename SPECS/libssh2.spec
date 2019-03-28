@@ -12,7 +12,7 @@
 
 Name:		libssh2
 Version:	1.4.3
-Release:	12%{?dist}
+Release:	12%{?dist}.2
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -32,6 +32,19 @@ Patch10:	0010-Set-default-window-size-to-2MB.patch
 Patch11:	0011-channel_receive_window_adjust-store-windows-size-alw.patch
 Patch12:	0012-libssh2_agent_init-init-fd-to-LIBSSH2_INVALID_SOCKET.patch
 Patch13:	0013-kex-bail-out-on-rubbish-in-the-incoming-packet.patch
+
+# fix integer overflow in transport read resulting in out of bounds write (CVE-2019-3855)
+Patch201:   0001-libssh2-1.8.0-CVE-2019-3855.patch
+
+# fix integer overflow in keyboard interactive handling resulting in out of bounds write (CVE-2019-3856)
+Patch202:   0002-libssh2-1.8.0-CVE-2019-3856.patch
+
+# fix integer overflow in SSH packet processing channel resulting in out of bounds write (CVE-2019-3857)
+Patch203:   0003-libssh2-1.8.0-CVE-2019-3857.patch
+
+# fix integer overflow in keyboard interactive handling that allows out-of-bounds writes (CVE-2019-3863)
+Patch209:   0009-libssh2-1.8.0-CVE-2019-3863.patch
+
 Patch14:	0014-libssh2-1.4.3-scp-remote-exec.patch
 Patch15:	0015-libssh2-1.4.3-debug-msgs.patch
 Patch101:	0101-libssh2-1.4.3-CVE-2016-0787.patch
@@ -116,6 +129,12 @@ sed -i s/4711/47%{?__isa_bits}/ tests/ssh2.{c,sh}
 # use secrects of the appropriate length in Diffie-Hellman (CVE-2016-0787)
 %patch101 -p1
 
+# rhel-7.6.z patches
+%patch201 -p1
+%patch202 -p1
+%patch203 -p1
+%patch209 -p1
+
 # scp: send valid commands for remote execution (#1489733)
 %patch14 -p1
 
@@ -188,6 +207,15 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Wed Mar 20 2019 Kamil Dudka <kdudka@redhat.com> 1.4.3-12.el7_6.2
+- sanitize public header file (detected by rpmdiff)
+
+* Tue Mar 19 2019 Kamil Dudka <kdudka@redhat.com> 1.4.3-12.el7_6.1
+- fix integer overflow in keyboard interactive handling that allows out-of-bounds writes (CVE-2019-3863)
+- fix integer overflow in SSH packet processing channel resulting in out of bounds write (CVE-2019-3857)
+- fix integer overflow in keyboard interactive handling resulting in out of bounds write (CVE-2019-3856)
+- fix integer overflow in transport read resulting in out of bounds write (CVE-2019-3855)
+
 * Tue Sep 26 2017 Kamil Dudka <kdudka@redhat.com> 1.4.3-12
 - session: avoid printing misleading debug messages (#1503294)
 - scp: send valid commands for remote execution (#1489733)
