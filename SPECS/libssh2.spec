@@ -1,6 +1,6 @@
 Name:		libssh2
 Version:	1.8.0
-Release:	7%{?dist}.1
+Release:	8%{?dist}.1
 Summary:	A library implementing the SSH2 protocol
 License:	BSD
 URL:		http://www.libssh2.org/
@@ -142,6 +142,11 @@ make -C tests check
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Sun Jun 30 2019 Danilo de Paula <ddepaula@redhat.com> - 1.8.0-8.1
+- Rebuild all virt packages to fix RHEL's upgrade path
+- Resolves: rhbz#1696354
+  (Ensure modular RPM upgrade path [ZStream Clone] [rhel-8.0.0.z])
+
 * Tue Apr 02 2019 Kamil Dudka <kdudka@redhat.com> 1.8.0-7.el8_0.1
 - fix integer overflow in keyboard interactive handling that allows out-of-bounds writes (CVE-2019-3863)
 - fix integer overflow in SSH packet processing channel resulting in out of bounds write (CVE-2019-3857)
