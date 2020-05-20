@@ -1,6 +1,6 @@
 Name:		libssh2
 Version:	1.8.0
-Release:	3%{?dist}
+Release:	4%{?dist}
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -27,6 +27,9 @@ Patch8:     0008-libssh2-1.8.0-CVE-2019-3862.patch
 
 # fix integer overflow in keyboard interactive handling that allows out-of-bounds writes (CVE-2019-3863)
 Patch9:     0009-libssh2-1.8.0-CVE-2019-3863.patch
+
+# fix integer overflow in SSH_MSG_DISCONNECT logic (CVE-2019-17498)
+Patch10:    0010-libssh2-1.8.0-CVE-2019-17498.patch
 
 Patch14:	0014-libssh2-1.4.3-scp-remote-exec.patch
 Patch15:	0015-libssh2-1.4.3-debug-msgs.patch
@@ -86,6 +89,7 @@ developing applications that use libssh2.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
 
 # Replace hard wired port number in the test suite to avoid collisions
 # between 32-bit and 64-bit builds running on a single build-host
@@ -169,6 +173,9 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Wed Oct 30 2019 Kamil Dudka <kdudka@redhat.com> - 1.8.0-4
+- fix integer overflow in SSH_MSG_DISCONNECT logic (CVE-2019-17498)
+
 * Wed Mar 20 2019 Kamil Dudka <kdudka@redhat.com> 1.8.0-3
 - sanitize public header file (detected by rpmdiff)
 
