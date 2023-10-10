@@ -1,6 +1,6 @@
 Name:		libssh2
 Version:	1.8.0
-Release:	4%{?dist}
+Release:	4%{?dist}.1
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -33,6 +33,9 @@ Patch10:    0010-libssh2-1.8.0-CVE-2019-17498.patch
 
 Patch14:	0014-libssh2-1.4.3-scp-remote-exec.patch
 Patch15:	0015-libssh2-1.4.3-debug-msgs.patch
+
+# fix use-of-uninitialized-value (CVE-2020-22218)
+Patch16:	0016-libssh2-1.8.0-CVE-2020-22218.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(id -nu)
 
 BuildRequires:	coreutils
@@ -100,6 +103,8 @@ sed -i s/4711/47%{__isa_bits}/ tests/ssh2.{c,sh}
 
 # session: avoid printing misleading debug messages (#1503294)
 %patch15 -p1
+
+%patch16 -p1
 
 # Make sshd transition appropriately if building in an SELinux environment
 %if !(0%{?fedora} >= 17 || 0%{?rhel} >= 7)
@@ -173,6 +178,9 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Wed Sep 20 2023 Tripp Waldrop <trwaldro@redhat.com> - 1.8.0-4.el7_9.1
+- fix use-of-uninitialized-value (CVE-2020-22218)
+
 * Wed Oct 30 2019 Kamil Dudka <kdudka@redhat.com> - 1.8.0-4
 - fix integer overflow in SSH_MSG_DISCONNECT logic (CVE-2019-17498)
 
